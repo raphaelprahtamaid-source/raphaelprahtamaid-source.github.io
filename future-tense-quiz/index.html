@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Future Tense Quiz 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+</style>
+<style>
+/* Layout: one centered question card, a departure-board style progress strip, four tense colors used as tags */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #16213a;
+  --muted: #5b6680;
+  --line: #d5dbe7;
+  --accent: #2448c7;
+  --ok: #17804a; --ok-bg: #e3f4ea;
+  --bad: #b3261e; --bad-bg: #fbe6e4;
+  --t-sp: #0f7c86;   /* simple present */
+  --t-pc: #8a4fd0;   /* present continuous */
+  --t-bgt: #c2620a;  /* be going to */
+  --t-will: #2448c7; /* will */
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1422; --surface: #182036; --ink: #e8ecf6; --muted: #9aa5bf; --line: #2a3450;
+    --accent: #7e9bff; --ok: #5fd39a; --ok-bg: #143326; --bad: #ff8a80; --bad-bg: #3a1a1c;
+    --t-sp: #4fc6cf; --t-pc: #bb92f2; --t-bgt: #f2a35a; --t-will: #7e9bff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1422; --surface: #182036; --ink: #e8ecf6; --muted: #9aa5bf; --line: #2a3450;
+  --accent: #7e9bff; --ok: #5fd39a; --ok-bg: #143326; --bad: #ff8a80; --bad-bg: #3a1a1c;
+  --t-sp: #4fc6cf; --t-pc: #bb92f2; --t-bgt: #f2a35a; --t-will: #7e9bff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(32px, 7vw, 48px); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tag.sp { color: var(--t-sp); } .tag.pc { color: var(--t-pc); } .tag.bgt { color: var(--t-bgt); } .tag.will { color: var(--t-will); }
+
+.board { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; }
+.board span { height: 8px; border-radius: 2px; background: var(--line); transition: background .2s; }
+.board span.cur { background: var(--ink); }
+.board span.ok { background: var(--ok); }
+.board span.bad { background: var(--bad); }
+.meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 18px; }
+.kind { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.prompt { font-family: var(--font-display); font-weight: 700; font-size: clamp(21px, 4.2vw, 26px); line-height: 1.3; margin: 0; text-wrap: balance; }
+.prompt .blank { display: inline-block; min-width: 4.5em; border-bottom: 3px solid var(--accent); }
+.context { margin: -8px 0 0; color: var(--muted); font-size: 15px; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt .key { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.opt:disabled { cursor: default; }
+.opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+.opt.correct .key { border-color: var(--ok); color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.wrong .key { border-color: var(--bad); color: var(--bad); }
+.opt.dim { opacity: .55; }
+
+.feedback { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.verdict { font-weight: 600; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.explain { margin: 0; color: var(--ink); }
+.explain em { font-style: normal; font-weight: 600; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; border-radius: 10px; padding: 11px 20px; cursor: pointer; border: 1.5px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.score b { font-family: var(--font-display); font-size: clamp(56px, 14vw, 84px); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score span { color: var(--muted); font-size: 18px; }
+.breakdown { display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; }
+.row .n { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.review { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.review li { font-size: 14px; padding: 10px 12px; border-radius: 8px; background: var(--bad-bg); }
+.review li b { display: block; margin-bottom: 2px; }
+h2 { font-family: var(--font-display); font-size: 20px; margin: 0; }
+footer { color: var(--muted); font-size: 13px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">English Grammar Guide · Quiz, set 3</div>
+    <h1>Future Tense Quiz 3</h1>
+    <p class="sub">15 new questions on choosing the right future form. Answer with a click or keys 1–4.</p>
+    <div class="legend">
+      <span class="tag sp">Simple Present</span>
+      <span class="tag pc">Present Continuous</span>
+      <span class="tag bgt">Be Going To</span>
+      <span class="tag will">Will</span>
+    </div>
+  </header>
+
+  <div>
+    <div class="board" id="board"></div>
+    <div class="meta" style="margin-top:8px"><span id="qnum">Question 1 / 15</span><span id="tally">Score 0</span></div>
+  </div>
+
+  <main class="card" id="card" aria-live="polite"></main>
+
+  <footer>Based on the “Future Tense” presentation: schedules, plans, intentions, predictions and promises.</footer>
+</div>
+
+<script>
+const TENSES = {
+  sp:   { name: "Simple Present", use: "fixed official schedules" },
+  pc:   { name: "Present Continuous", use: "confirmed personal plans" },
+  bgt:  { name: "Be Going To", use: "prior intention or visible evidence" },
+  will: { name: "Will", use: "spontaneous decisions, promises, offers, opinions" }
+};
+
+const QUESTIONS = [
+  { t: "pc", kind: "Fill the gap", q: "I can't come on Thursday. I ___ the dentist at 4.", ctx: "The appointment is booked.",
+    opts: ["see", "am seeing", "will see"], a: 1,
+    why: "A booked appointment with another person is a confirmed arrangement: <em>present continuous</em> with a time marker (Thursday at 4)." },
+  { t: "sp", kind: "Fill the gap", q: "The last bus ___ at 11:45 tonight.", ctx: "",
+    opts: ["leaves", "is going to leave", "will leave"], a: 0,
+    why: "Bus departures follow a fixed timetable, so the <em>simple present</em> fits." },
+  { t: "will", kind: "Fill the gap", q: "“We've run out of milk.” “Really? I ___ buy some on my way home.”", ctx: "The speaker didn't know until now.",
+    opts: ["am going to", "buy", "'ll"], a: 2,
+    why: "The speaker only just found out, so the decision is made while speaking: <em>will</em>." },
+  { t: "bgt", kind: "Fill the gap", q: "The sky is getting dark and the wind is strong. There ___ be a storm.", ctx: "",
+    opts: ["is going to", "will", "is"], a: 0,
+    why: "Dark sky and strong wind are signs you can see now. Evidence-based predictions use <em>be going to</em>." },
+  { t: "bgt", kind: "Fill the gap", q: "I've finally saved enough money. I ___ buy a new laptop next month.", ctx: "",
+    opts: ["will", "am going to", "buy"], a: 1,
+    why: "The plan was made earlier, while saving. A prior intention uses <em>be going to</em>." },
+  { t: "sp", kind: "Fill the gap", q: "According to the academic calendar, the new semester ___ on 3 February.", ctx: "",
+    opts: ["will begin", "is beginning", "begins"], a: 2,
+    why: "An academic calendar is an official schedule: <em>simple present</em>." },
+  { t: "will", kind: "Fill the gap", q: "I ___ be there on time, I promise.", ctx: "",
+    opts: ["will", "am", "am going to"], a: 0,
+    why: "“I promise” makes this a commitment, which uses <em>will</em>." },
+  { t: "pc", kind: "Fill the gap", q: "Rina and Budi ___ a party on Saturday. They've invited the whole class.", ctx: "",
+    opts: ["have", "will have", "are having"], a: 2,
+    why: "The party is organised and people are invited: a confirmed plan, so <em>present continuous</em>." },
+  { t: "will", kind: "Fill the gap", q: "I don't think our team ___ win the match.", ctx: "Nobody has played yet.",
+    opts: ["is going to", "will", "wins"], a: 1,
+    why: "With no evidence yet, this is a personal opinion. Opinions after “I (don't) think” use <em>will</em>." },
+  { t: "bgt", kind: "Fill the gap", q: "The baby keeps yawning and rubbing his eyes. I think he ___ fall asleep.", ctx: "",
+    opts: ["will", "is going to", "falls"], a: 1,
+    why: "Even with “I think”, the yawning is visible evidence right now, so the prediction uses <em>be going to</em>." },
+  { t: "will", kind: "Best reply", q: "“Someone's knocking at the door!” Choose the best reply.", ctx: "",
+    opts: ["“I'm going to open it.”", "“I open it.”", "“OK, I'll get it.”"], a: 2,
+    why: "The knock is unexpected, so the speaker decides now. A spontaneous decision uses <em>will</em>." },
+  { t: "pc", kind: "Concept check", q: "“I am meeting Tom.” What should you add to show it is a future plan?", ctx: "",
+    opts: ["A time expression, like “on Friday”", "The word “Look!”", "The word “promise”", "Nothing, it is already clear"], a: 0,
+    why: "Without a time marker it sounds like it's happening now. The <em>present continuous</em> needs a future time expression." },
+  { t: "will", kind: "Concept check", q: "Which sentence is pure opinion, with no present evidence?", ctx: "",
+    opts: ["“Those clouds mean it's going to rain.”", "“I think it will be sunny on Sunday.”", "“The ferry departs at 6.”", "“We're driving to Bandung tomorrow.”"], a: 1,
+    why: "A guess about Sunday with nothing to see yet is an opinion, so it uses <em>will</em>." },
+  { t: "sp", kind: "Concept check", q: "“The match kicks off at 3 PM on Saturday.” Why does this use the simple present?", ctx: "",
+    opts: ["It's a spontaneous decision", "It's based on visible evidence", "It's a fixed official schedule", "It's a promise"], a: 2,
+    why: "The kick-off time is set by the organisers, like a timetable: <em>simple present</em>." },
+  { t: "sp", kind: "Odd one out", q: "Which sentence uses the WRONG future form?", ctx: "",
+    opts: ["“I'll help you with your homework.”", "“The plane is going to land at 14:05, according to the schedule.”", "“We're having a barbecue tomorrow.”", "“I'm going to learn Spanish this year.”"], a: 1,
+    why: "A scheduled arrival time is a timetable, so it should be “The plane <em>lands</em> at 14:05”." }
+];
+
+const card = document.getElementById("card");
+const board = document.getElementById("board");
+const qnum = document.getElementById("qnum");
+const tally = document.getElementById("tally");
+let order, idx, results, answered;
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function start(random) {
+  order = QUESTIONS.map((q, i) => {
+    const o = q.opts.map((text, k) => ({ text, ok: k === q.a }));
+    return { ...q, opts: random ? shuffle(o) : o };
+  });
+  if (random) order = shuffle(order);
+  idx = 0; results = [];
+  board.style.setProperty("--n", order.length);
+  board.innerHTML = order.map(() => "<span></span>").join("");
+  render();
+}
+
+function updateBoard() {
+  [...board.children].forEach((s, i) => {
+    s.className = i < results.length ? (results[i].ok ? "ok" : "bad") : (i === idx ? "cur" : "");
+  });
+  const score = results.filter(r => r.ok).length;
+  qnum.textContent = idx < order.length ? `Question ${idx + 1} / ${order.length}` : "Finished";
+  tally.textContent = `Score ${score}`;
+}
+
+function render() {
+  answered = false;
+  const q = order[idx];
+  const prompt = q.q.replace("___", '<span class="blank" aria-label="blank"></span>');
+  card.innerHTML = `
+    <div class="kind">${q.kind}</div>
+    <p class="prompt">${prompt}</p>
+    ${q.ctx ? `<p class="context">${q.ctx}</p>` : ""}
+    <div class="opts">${q.opts.map((o, i) =>
+      `<button class="opt" id="opt-${i}" data-i="${i}"><span class="key">${i + 1}</span><span>${o.text}</span></button>`).join("")}</div>
+    <div id="fb"></div>`;
+  card.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => choose(+b.dataset.i)));
+  updateBoard();
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const ok = q.opts[i].ok;
+  results.push({ ok, q });
+  card.querySelectorAll(".opt").forEach((b, k) => {
+    b.disabled = true;
+    if (q.opts[k].ok) b.classList.add("correct");
+    else if (k === i) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  const last = idx === order.length - 1;
+  document.getElementById("fb").innerHTML = `
+    <div class="feedback">
+      <div class="verdict ${ok ? "ok" : "bad"}">${ok ? "Correct" : "Not quite"} <span class="tag ${q.t}">${TENSES[q.t].name}</span></div>
+      <p class="explain">${q.why}</p>
+      <div class="actions"><button class="btn" id="next">${last ? "See results" : "Next question"}</button></div>
+    </div>`;
+  const next = document.getElementById("next");
+  next.addEventListener("click", advance);
+  next.focus();
+  updateBoard();
+}
+
+function advance() {
+  idx++;
+  if (idx < order.length) render(); else finish();
+}
+
+function finish() {
+  updateBoard();
+  const score = results.filter(r => r.ok).length;
+  const pct = score / order.length;
+  const msg = pct === 1 ? "Perfect. You can pick the right future form every time."
+    : pct >= .8 ? "Strong work. Check the few you missed below."
+    : pct >= .5 ? "Good start. Review the forms with the shortest bars."
+    : "Go back over the summary table in the slides, then try again.";
+  const rows = Object.entries(TENSES).map(([k, t]) => {
+    const all = results.filter(r => r.q.t === k), got = all.filter(r => r.ok).length;
+    return `<div class="row"><span class="tag ${k}">${t.name}</span><span class="n">${got} / ${all.length}</span>
+      <div class="bar"><i style="width:${all.length ? got / all.length * 100 : 0}%;background:var(--t-${k})"></i></div></div>`;
+  }).join("");
+  const missed = results.filter(r => !r.ok);
+  card.innerHTML = `
+    <div class="kind">Results</div>
+    <div class="score"><b>${score}/${order.length}</b><span>${Math.round(pct * 100)}%</span></div>
+    <p class="explain">${msg}</p>
+    <h2>By form</h2>
+    <div class="breakdown">${rows}</div>
+    ${missed.length ? `<h2>To review</h2><ul class="review">${missed.map(r => {
+      const right = r.q.opts.find(o => o.ok).text;
+      return `<li><b>${r.q.q.replace("___", "<u>" + right + "</u>")}</b>${r.q.why}</li>`;
+    }).join("")}</ul>` : ""}
+    <div class="actions">
+      <button class="btn ghost" id="again">Retake in order</button>
+      <button class="btn" id="shuffle">Retake shuffled</button>
+    </div>`;
+  document.getElementById("again").addEventListener("click", () => start(false));
+  document.getElementById("shuffle").addEventListener("click", () => start(true));
+}
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = parseInt(e.key, 10);
+  if (!answered && n >= 1 && order && idx < order.length && n <= order[idx].opts.length) { choose(n - 1); return; }
+  if (answered && e.key === "Enter" && document.activeElement?.id !== "next") { e.preventDefault(); advance(); }
+});
+
+start(false);
+</script>
+</body>
+</html>
