@@ -103,6 +103,12 @@ input,select{font:16px Rubik,sans-serif;min-height:44px;padding:0 12px;border-ra
 .lunge-up{animation:lu .35s}.lunge-dn{animation:ld .35s}.enter{animation:pop .35s}.shake{animation:sh .35s}
 @keyframes lu{50%{transform:translateY(-24px)}}@keyframes ld{50%{transform:translateY(24px)}}@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#coach{position:fixed;right:12px;bottom:12px;width:260px;z-index:50;background:#fff;color:#10201f;border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.4);border:3px solid var(--gold)}
+#coach p{margin:6px 0 10px;font-size:15px}#cStep{font:13px "Russo One",sans-serif;color:var(--coral)}#coach .row{gap:6px}#coach button{flex:1}
+#cSkip{color:#10201f}
+.coach-hi{outline:3px solid var(--gold)!important;outline-offset:3px;border-radius:12px;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{outline-color:rgba(255,211,74,.25)}}
+@media (max-width:900px){#coach{top:8px;bottom:auto;left:8px;right:8px;width:auto;padding:10px}#coach p{font-size:14px}}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(640px,94vw);background:var(--felt);color:#fff}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h3{margin:0 0 12px;font-size:24px}
@@ -134,6 +140,7 @@ dialog h3{margin:0 0 12px;font-size:24px}
           <option value="mix">Mixed: all three sets</option>
         </select>
         <button class="pri" id="bBot">Play vs bot</button>
+        <button class="ghost" id="bTut">Tutorial</button>
       </div>
       <div class="netbox">
         <div class="row">
@@ -174,6 +181,7 @@ dialog h3{margin:0 0 12px;font-size:24px}
   </aside>
 </div>
 
+<div id="coach" class="hide" role="dialog" aria-live="polite" aria-label="Tutorial"><div id="cStep"></div><p id="cText"></p><div class="row"><button class="pri" id="cNext">Next</button><button class="ghost" id="cSkip">Skip tutorial</button></div></div>
 <dialog id="dlg"><h3 id="dTitle"></h3><div id="dBody"></div><div class="row" id="dBtns" style="justify-content:flex-end;margin-top:14px"></div></dialog>
 
 <script>
@@ -968,7 +976,48 @@ $('#gset').addEventListener('change', renderGallery); $('#gtype').addEventListen
 const myName = () => (pick.name || '').trim() || 'Player';
 const mySpec = () => ({ cmdr: pick.cmdr, deck: pick.deck });
 
+/* ---------- tutorial: a fixed practice deal with a step-by-step coach; Skip leaves you in a normal game ---------- */
+const TUT = {
+  on: false, i: 0,
+  steps: [
+    { el: '#oppInfo', tx: 'Welcome! In this practice game you play Rowan. Bring the enemy Commander (top) to 0 HP to win. Your side is at the bottom.' },
+    { el: '#hand', tx: 'This is your hand. Every turn you draw 1 card from each of your 4 decks: Units, Resources, Items and Supporters. Hover or tap a card to read it.' },
+    { el: '#hand', tx: 'Play a Resource: click the glowing Fallen Sunshard. You can play one Resource a turn.', wait: () => S.p[me].rp },
+    { el: '#energy', tx: 'Resources give Energy, and cards cost Energy (the blue circle). You have 1 Energy to spend this turn.' },
+    { el: '#hand', tx: 'Play a Unit: click Ashrunner, then click a glowing empty lane on your side.', wait: () => S.p[me].ln.some(Boolean) },
+    { el: '#hand', tx: 'Items (like Spire Longbow) attach to your units and make them stronger. Supporters (like Pincer Assault) are one-time effects. Save them for when you have more Energy.' },
+    { el: '#myBoard .slot.cz', tx: 'Your Commander waits in the Command Zone. On a later turn you can click it to deploy it into a lane for 3 Energy. If it falls there, you lose 3 HP.' },
+    { el: '#bPhase', tx: 'Now click Go to combat.', wait: () => S.ph === 'combat' || S.act !== me },
+    { el: '#myBoard', tx: 'Your unit glows: it can attack. Usually new units wait a turn, but Rowan\u2019s Speed lets them attack at once. The lane across is empty, so the attack hits the enemy Commander. Click your unit.', wait: () => S.p[1 - me].life < S.p[1 - me].max || S.act !== me || !S.p[me].ln.some(u => u && !u.x) },
+    { el: '#bPhase', tx: 'Direct hit! When two units face each other, both deal damage at once. Click End turn.', wait: () => S.act !== me },
+    { el: '#bRules', tx: 'The bot is playing its turn now. The Rules button sums everything up if you forget. Good luck!', last: true },
+  ],
+  start() {
+    this.on = true; this.i = 0; this.seen = -1; mode = 'bot'; me = 0;
+    start(T.newGame(217, [{ cmdr: '1-Kspeed', deck: 1 }, { cmdr: '2-Khp', deck: 2 }], [myName(), 'Bot (Big Mike)']));
+  },
+  stop() { this.on = false; store.set('tut', 1); $('#coach').classList.add('hide'); document.querySelectorAll('.coach-hi').forEach(e => e.classList.remove('coach-hi')); },
+  show() {
+    if (!this.on || !S) return;
+    let st = this.steps[this.i];
+    while (st.wait && st.wait() && this.i < this.steps.length - 1) st = this.steps[++this.i];
+    document.querySelectorAll('.coach-hi').forEach(e => e.classList.remove('coach-hi'));
+    const el = document.querySelector(st.el); if (el) el.classList.add('coach-hi');
+    if (el && this.seen !== this.i) { this.seen = this.i; const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    $('#coach').classList.remove('hide');
+    $('#cStep').textContent = `Tutorial ${this.i + 1} of ${this.steps.length}`;
+    $('#cText').textContent = st.tx;
+    $('#cNext').classList.toggle('hide', !!st.wait);
+    $('#cNext').textContent = st.last ? 'Finish' : 'Next';
+    $('#cSkip').classList.toggle('hide', !!st.last);
+  },
+};
+$('#cNext').addEventListener('click', () => { if (TUT.steps[TUT.i].last) return TUT.stop(); TUT.i++; TUT.show(); });
+$('#cSkip').addEventListener('click', () => TUT.stop());
+$('#bTut').addEventListener('click', () => TUT.start());
+
 $('#bBot').addEventListener('click', () => {
+  if (!store.get('tut', 0)) return TUT.start();
   const ks = Object.keys(DEF).filter(id => DEF[id].t === 'K' && id !== pick.cmdr);
   const seed = (Math.random() * 2 ** 31) | 0, bk = ks[seed % ks.length];
   mode = 'bot'; me = 0;
@@ -983,6 +1032,7 @@ function start(s) {
   render(); tick();
 }
 function toMenu() {
+  if (TUT.on) TUT.stop();
   clearTimeout(botTimer); S = null; mode = null; NET.leave();
   $('#game').classList.add('hide'); $('#home').classList.remove('hide'); renderMenu();
 }
@@ -1120,6 +1170,7 @@ function render() {
   lg.innerHTML = S.log.map(m => `<p>${esc(m)}</p>`).join('');
   lg.scrollTop = lg.scrollHeight;
   playFx();
+  TUT.show();
 }
 function playFx() {
   for (const f of S.fx) {
